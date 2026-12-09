@@ -1,24 +1,12 @@
 {
   const field = (id) => document.getElementById(id);
   const input = (id) => field(id).value.trim();
-  const modes = ['example', 'own'];
-  const stages = ['own-empty', 'own-fields', 'own-preview'];
-  const labels = ['Angaben aus der Anfrage', 'Angaben prüfen', 'Auftragsentwurf'];
-  const steps = [...field('own-case').querySelectorAll('.steps li')];
+  const stages = ['order-empty', 'order-fields', 'order-preview'];
+  const labels = ['Auftragsdaten', 'Auftragsdaten', 'Auftragsentwürfe'];
+  const states = ['Offen', 'In Prüfung', 'Entwurf erstellt'];
+  const steps = [...document.querySelectorAll('.steps li')];
   let fileRevision = 0;
   let source = '';
-
-  function selectMode(selected) {
-    for (const mode of modes) {
-      field(mode + '-case').hidden = mode !== selected;
-      field(mode + '-mode').setAttribute('aria-pressed', mode === selected);
-    }
-    if (selected === 'own') field('own-title').focus();
-  }
-
-  for (const mode of modes) {
-    field(mode + '-mode').addEventListener('click', () => selectMode(mode));
-  }
 
   function showStage(stage, focus = true) {
     stages.forEach((id, index) => {
@@ -32,20 +20,22 @@
         step.removeAttribute('aria-current');
       }
     });
-    field('own-step').textContent = labels[stage];
-    if (focus) field('own-step').focus();
+    field('order-title').textContent = labels[stage];
+    field('order-state').textContent = states[stage];
+    field('order-state').classList.remove('reviewed');
+    if (focus) field('order-title').focus();
   }
 
   function updateQuestion() {
-    field('own-question').hidden = Boolean(input('vehicle'));
+    field('vehicle-question').hidden = Boolean(input('vehicle'));
   }
 
   function resetReview() {
-    field('own-review').checked = false;
-    field('own-finish').disabled = true;
-    field('own-finish').hidden = false;
-    field('own-review-label').hidden = false;
-    field('own-finished').hidden = true;
+    field('review').checked = false;
+    field('finish').disabled = true;
+    field('finish').hidden = false;
+    field('review-label').hidden = false;
+    field('review-complete').hidden = true;
     field('copy-result').textContent = '';
   }
 
@@ -64,15 +54,6 @@
 
   field('channel').addEventListener('change', () => {
     showStage(0, false);
-  });
-
-  field('load-example').addEventListener('click', () => {
-    fileRevision += 1;
-    field('text-file').value = '';
-    field('file-result').textContent = '';
-    field('channel').value = 'Telefonnotiz';
-    setRequest('Ich möchte die Räder wechseln lassen. Auf dem alten Beleg steht mein Golf, diesmal geht es um ein anderes Auto. Ich bringe den Rädersatz mit. Bitte vor Zusatzarbeiten zurückrufen.');
-    field('request').focus();
   });
 
   field('text-file').addEventListener('change', async (event) => {
@@ -109,7 +90,7 @@
       return;
     }
     if (text !== source) {
-      field('own-fields').reset();
+      field('order-fields').reset();
       field('service').setCustomValidity('');
       const wantsWheelChange = /\bRäderwechsel\b|\bRäder wechseln\b/i.test(text);
       const hasNegation = /\b(?:kein\w*|nicht)\b/i.test(text);
@@ -123,7 +104,7 @@
   field('vehicle').addEventListener('input', updateQuestion);
   field('service').addEventListener('input', () => field('service').setCustomValidity(''));
 
-  field('own-fields').addEventListener('submit', (event) => {
+  field('order-fields').addEventListener('submit', (event) => {
     event.preventDefault();
     const service = input('service');
     if (!service) {
@@ -158,23 +139,26 @@
       callback && 'Vor Zusatzarbeiten rufen wir Sie an.',
     ].filter(Boolean).join('\n');
 
-    field('own-status').textContent = vehicle
+    field('vehicle-status').classList.toggle('pending', !vehicle);
+    field('vehicle-status').textContent = vehicle
       ? 'Fahrzeug im Entwurf: ' + vehicle
       : 'Fahrzeug offen. Der Kundenentwurf enthält die Rückfrage.';
     resetReview();
     showStage(2);
   });
 
-  field('own-review').addEventListener('change', () => {
-    field('own-finish').disabled = !field('own-review').checked;
+  field('review').addEventListener('change', () => {
+    field('finish').disabled = !field('review').checked;
   });
 
-  field('own-finish').addEventListener('click', () => {
-    if (!field('own-review').checked) return;
-    field('own-finish').hidden = true;
-    field('own-review-label').hidden = true;
-    field('own-finished').hidden = false;
-    field('own-step').focus();
+  field('finish').addEventListener('click', () => {
+    if (!field('review').checked) return;
+    field('finish').hidden = true;
+    field('review-label').hidden = true;
+    field('review-complete').hidden = false;
+    field('order-state').textContent = 'Geprüft';
+    field('order-state').classList.add('reviewed');
+    field('order-title').focus();
   });
 
   field('edit-fields').addEventListener('click', () => showStage(1));
@@ -183,7 +167,7 @@
     fileRevision += 1;
     source = '';
     field('intake').reset();
-    field('own-fields').reset();
+    field('order-fields').reset();
     field('service').setCustomValidity('');
     field('workshop-output').value = '';
     field('customer-output').value = '';
@@ -193,7 +177,7 @@
     field('request').focus();
   });
 
-  for (const button of field('own-preview').querySelectorAll('[data-copy]')) {
+  for (const button of field('order-preview').querySelectorAll('[data-copy]')) {
     button.addEventListener('click', async () => {
       const area = field(button.dataset.copy);
       const result = field('copy-result');
