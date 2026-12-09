@@ -55,10 +55,13 @@
             <input id="text-file" type="file" accept=".txt,text/plain" aria-describedby="file-hint">
             <label for="text-file">Textdatei laden</label>
           </div>
-          <button type="submit">Angaben prüfen</button>
+          <button type="submit" class="secondary" id="manual-intake">Manuell erfassen</button>
+          <button type="submit" id="ai-intake">Mit KI bearbeiten</button>
         </div>
         <p class="hint" id="file-hint">.txt · bis 4.000 Zeichen</p>
         <p id="file-result" class="inline-status" role="status"></p>
+        <p id="ai-status" class="inline-status" role="status"></p>
+        <p class="hint ai-hint">Beim ersten Start wird das KI-Modell geladen. Der Anfragetext wird auf diesem Gerät verarbeitet.</p>
       </form>
     </section>
 
@@ -71,7 +74,7 @@
       <div id="order-empty" class="empty">
         <div class="empty-document" aria-hidden="true"><span></span><span></span><span></span></div>
         <h3>Noch keine Auftragsdaten</h3>
-        <p>Erfassen Sie eine Kundenanfrage und wählen Sie „Angaben prüfen“.</p>
+        <p>Fügen Sie eine Kundenmail ein und wählen Sie „Mit KI bearbeiten“.</p>
       </div>
 
       <form id="order-fields" class="panel-body" hidden>
@@ -120,7 +123,7 @@
           </div>
         </fieldset>
         <div class="actions panel-actions">
-          <button type="submit">Entwürfe anzeigen</button>
+          <button type="submit" id="draft-button">Entwürfe anzeigen</button>
         </div>
       </form>
 

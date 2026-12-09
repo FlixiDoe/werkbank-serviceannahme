@@ -7,6 +7,22 @@
   const steps = [...document.querySelectorAll('.steps li')];
   let fileRevision = 0;
   let source = '';
+  let aiSelected = false;
+  let aiBusy = false;
+  let revision = 0;
+
+  const say = (message) => { field('ai-status').textContent = message; };
+
+  function setAiBusy(busy) {
+    aiBusy = busy;
+    for (const id of ['ai-intake', 'manual-intake', 'draft-button']) field(id).disabled = busy;
+  }
+
+  function invalidateAi() {
+    revision += 1;
+    aiSelected = false;
+    say('');
+  }
 
   function showStage(stage, focus = true) {
     stages.forEach((id, index) => {
@@ -40,6 +56,7 @@
   }
 
   function setRequest(text) {
+    invalidateAi();
     field('request').value = text;
     field('request').setCustomValidity('');
     showStage(0, false);
@@ -47,12 +64,14 @@
 
   field('request').addEventListener('input', () => {
     fileRevision += 1;
+    invalidateAi();
     field('request').setCustomValidity('');
     showStage(0, false);
     field('file-result').textContent = '';
   });
 
   field('channel').addEventListener('change', () => {
+    invalidateAi();
     showStage(0, false);
   });
 
@@ -81,14 +100,21 @@
     }
   });
 
-  field('intake').addEventListener('submit', (event) => {
+  field('intake').addEventListener('submit', async (event) => {
     event.preventDefault();
+    if (aiBusy) return;
     const text = input('request');
     if (!text) {
       field('request').setCustomValidity('Bitte geben Sie einen Anfragetext ein.');
       field('request').reportValidity();
       return;
     }
+    if (event.submitter?.id !== 'manual-intake') {
+      await runAiIntake(text);
+      return;
+    }
+    aiSelected = false;
+    say('');
     if (text !== source) {
       field('order-fields').reset();
       field('service').setCustomValidity('');
@@ -104,33 +130,115 @@
   field('vehicle').addEventListener('input', updateQuestion);
   field('service').addEventListener('input', () => field('service').setCustomValidity(''));
 
-  field('order-fields').addEventListener('submit', (event) => {
+  function orderFacts() {
+    return {
+      service: input('service'),
+      vehicle: input('vehicle'),
+      oldVehicle: input('old-vehicle'),
+      tires: input('tires'),
+      dateWish: input('date-wish'),
+      callback: field('callback').checked,
+      internal: input('internal'),
+    };
+  }
+
+  async function runAiIntake(mail) {
+    const requestRevision = revision;
+    const report = (message) => { if (requestRevision === revision) say(message); };
+    setAiBusy(true);
+    report('KI wird vorbereitet …');
+    try {
+      const { reviewMail, draftReply, browserModel } = await import('./mail-agents.mjs');
+      const model = browserModel(report);
+      const facts = await reviewMail(mail, model);
+      if (requestRevision !== revision) return;
+      const previousInternal = source === mail ? input('internal') : '';
+      field('order-fields').reset();
+      field('service').setCustomValidity('');
+      field('service').value = facts.service;
+      field('old-vehicle').value = facts.oldVehicle;
+      field('vehicle').value = facts.vehicle;
+      field('date-wish').value = facts.dateWish;
+      field('tires').value = facts.tires;
+      field('callback').checked = facts.callback;
+      field('internal').value = previousInternal;
+      source = mail;
+      aiSelected = true;
+      updateQuestion();
+      if (!facts.service) {
+        report('Die Leistung ist nicht eindeutig. Ergänzen Sie sie vor dem Entwurf.');
+        showStage(1);
+        return;
+      }
+      const order = orderFacts();
+      try {
+        const generated = await draftReply(order, model);
+        if (requestRevision !== revision) return;
+        renderDraft(order, generated);
+        report('KI-Entwürfe bereit. Prüfen Sie die Angaben vor der Übergabe.');
+      } catch {
+        if (requestRevision !== revision) return;
+        showStage(1);
+        report('Die Angaben wurden geprüft. Der KI-Entwurf war unvollständig. Sie können ihn erneut erstellen.');
+      }
+    } catch (error) {
+      if (requestRevision !== revision) return;
+      report(error.message.includes('WebGPU')
+        ? 'Für die lokale KI wird ein Browser mit WebGPU benötigt. Die manuelle Erfassung steht bereit.'
+        : 'Die lokale KI konnte die Mail gerade nicht verarbeiten. Erneut versuchen oder manuell erfassen.');
+    } finally {
+      setAiBusy(false);
+    }
+  }
+
+  field('order-fields').addEventListener('submit', async (event) => {
     event.preventDefault();
-    const service = input('service');
-    if (!service) {
+    if (aiBusy) return;
+    const order = orderFacts();
+    if (!order.service) {
       field('service').setCustomValidity('Bitte geben Sie eine Leistung ein.');
       field('service').reportValidity();
       return;
     }
-    const vehicle = input('vehicle');
-    const old = input('old-vehicle');
-    const tires = input('tires');
-    const dateWish = input('date-wish');
-    const callback = field('callback').checked;
-    const internal = input('internal');
+    if (!aiSelected) {
+      renderDraft(order);
+      return;
+    }
+    const requestRevision = revision;
+    const report = (message) => { if (requestRevision === revision) say(message); };
+    setAiBusy(true);
+    report('KI-Entwürfe werden aktualisiert …');
+    try {
+      const { draftReply, browserModel } = await import('./mail-agents.mjs');
+      const generated = await draftReply(order, browserModel(report));
+      if (requestRevision !== revision) return;
+      if (JSON.stringify(order) !== JSON.stringify(orderFacts())) {
+        report('Die Angaben wurden geändert. Erstellen Sie die Entwürfe erneut.');
+        return;
+      }
+      renderDraft(order, generated);
+      report('KI-Entwürfe bereit. Prüfen Sie die Angaben vor der Übergabe.');
+    } catch {
+      if (requestRevision === revision) report('Der KI-Entwurf war unvollständig. Erneut versuchen oder manuell erfassen.');
+    } finally {
+      setAiBusy(false);
+    }
+  });
 
+  function renderDraft({ service, vehicle, oldVehicle, tires, dateWish, callback, internal }, generated) {
     field('workshop-output').value = [
       'Eingang: ' + input('channel'),
       'Leistung: ' + service,
       'Fahrzeug: ' + (vehicle || 'Offen · Rückfrage erforderlich'),
-      old && 'Fahrzeug auf Altbeleg: ' + old,
+      oldVehicle && 'Fahrzeug auf Altbeleg: ' + oldVehicle,
       tires && 'Rädersatz: ' + tires,
       dateWish && 'Terminwunsch: ' + dateWish + ' (offen)',
       callback && 'Vor Zusatzarbeiten Rückruf.',
       internal && 'Interner Hinweis: ' + internal,
+      generated && '\nZusammenfassung: ' + generated.workshop,
     ].filter(Boolean).join('\n');
 
-    field('customer-output').value = [
+    field('customer-output').value = generated?.customer || [
       'Vielen Dank für Ihre Anfrage.',
       'Gewünschte Leistung: ' + service,
       vehicle ? 'Fahrzeug: ' + vehicle : 'Für welches Fahrzeug ist die Anfrage gedacht?',
@@ -145,7 +253,7 @@
       : 'Fahrzeug offen. Der Kundenentwurf enthält die Rückfrage.';
     resetReview();
     showStage(2);
-  });
+  }
 
   field('review').addEventListener('change', () => {
     field('finish').disabled = !field('review').checked;

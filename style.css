@@ -179,3 +179,11 @@ fieldset.separated legend { width: 100%; padding-top: 1rem; border-top: 1px soli
   .steps li { gap: .25rem; }
   .topbar { gap: .45rem; }
 }
+.ai-hint { margin-top: .55rem; }
+#ai-status:not(:empty) {
+  margin-top: .8rem;
+  padding: .6rem .75rem;
+  background: var(--blue-wash);
+  border-radius: .4rem;
+  color: #274681;
+}
