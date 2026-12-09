@@ -4,10 +4,11 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="robots" content="noindex,nofollow">
-  <meta name="description" content="Ein interaktiver Räderwechsel-Fall für die Serviceannahme.">
+  <meta name="description" content="Ein interaktiver Räderwechsel-Pilot mit eigener Eingabe für die Serviceannahme.">
   <title>Räderwechsel-Pilot | Werkbank</title>
   <link rel="stylesheet" href="style.css">
   <script src="pilot.js" defer></script>
+  <script src="own-case.js" defer></script>
 </head>
 <body>
   <header class="top">
@@ -19,9 +20,13 @@
   <main class="shell">
     <section class="intro">
       <h1>Räderwechsel annehmen</h1>
-      <p>Vom Kundeneingang zum geprüften Auftragsentwurf. Spielen Sie den Fall in rund drei Minuten durch.</p>
+      <p>Spielen Sie den Räderwechsel durch oder prüfen Sie eine eigene fiktive Anfrage.</p>
     </section>
-    <div class="desk">
+    <nav class="modes" aria-label="Fall auswählen">
+      <button type="button" class="secondary" id="example-mode" aria-pressed="true" aria-controls="example-case">Beispiel RW03</button>
+      <button type="button" class="secondary" id="own-mode" aria-pressed="false" aria-controls="own-case">Eigene Anfrage</button>
+    </nav>
+    <div class="desk" id="example-case">
       <aside class="card inbox">
         <h2>Kundenanfrage</h2>
         <p class="meta">E-Mail · Fall RW03</p>
@@ -69,6 +74,87 @@
           <h3>Frage für die Serviceannahme</h3>
           <p>Wo würden Sie in Ihrem heutigen Ablauf das Fahrzeug klären? Welche Angabe müssten Sie danach erneut eingeben?</p>
           <button type="button" id="restart">Fall erneut starten</button>
+        </div>
+      </section>
+    </div>
+
+    <div class="desk" id="own-case" hidden>
+      <section class="card inbox" aria-labelledby="own-title">
+        <h2 id="own-title" tabindex="-1">Eigene Anfrage erfassen</h2>
+        <form id="intake">
+          <label for="channel">Eingangskanal</label>
+          <select id="channel">
+            <option>E-Mail</option>
+            <option>Telefonnotiz</option>
+            <option>Online-Formular</option>
+            <option>Persönlich</option>
+          </select>
+          <label for="request">Anfragetext</label>
+          <textarea id="request" rows="6" required maxlength="4000" placeholder="Anfrage eintippen oder einfügen"></textarea>
+          <label for="text-file" class="file-label">Textdatei laden (.txt)</label>
+          <input id="text-file" type="file" accept=".txt,text/plain">
+          <p id="file-result" class="field-help" role="status"></p>
+          <div class="actions">
+            <button type="submit">Angaben prüfen</button>
+            <button type="button" class="secondary" id="load-example">Testanfrage einsetzen</button>
+          </div>
+        </form>
+      </section>
+
+      <section class="card exercise" aria-labelledby="own-step">
+        <ol class="steps" aria-label="Ablauf">
+          <li aria-current="step">Erfassung</li><li>Prüfung</li><li>Übergabe</li>
+        </ol>
+        <h2 id="own-step" tabindex="-1">Angaben aus der Anfrage</h2>
+        <p id="own-empty">Erfassen Sie zuerst den Kundeneingang. Danach prüfen Sie hier die Angaben für den Auftragsentwurf.</p>
+        <form id="own-fields" hidden>
+          <p class="meta">Prüfen und ergänzen Sie die Felder anhand des Anfragetexts. Das aktuelle Fahrzeug bleibt offen, bis es eindeutig ist.</p>
+          <label for="service">Gewünschte Leistung</label>
+          <input id="service" type="text" required maxlength="160" placeholder="z. B. Räderwechsel">
+          <div class="field-pair">
+            <div>
+              <label for="old-vehicle">Fahrzeug auf dem Altbeleg</label>
+              <input id="old-vehicle" type="text" maxlength="120">
+            </div>
+            <div>
+              <label for="vehicle">Aktuelles Fahrzeug, falls bestätigt</label>
+              <input id="vehicle" type="text" maxlength="120">
+            </div>
+          </div>
+          <div id="own-question" class="draft">
+            <strong>Rückfrage an den Kunden</strong>
+            <span>„Für welches Fahrzeug ist die Anfrage gedacht?“ Tragen Sie die bestätigte Antwort oben ein.</span>
+          </div>
+          <label for="tires">Rädersatz</label>
+          <select id="tires">
+            <option value="">Offen / nicht relevant</option>
+            <option value="Rädersatz wird mitgebracht">Wird mitgebracht</option>
+            <option value="Eingelagerter Rädersatz">Ist eingelagert</option>
+          </select>
+          <label for="date-wish">Terminwunsch (optional)</label>
+          <input id="date-wish" type="text" maxlength="120">
+          <label class="review"><input type="checkbox" id="callback"> Rückruf vor Zusatzarbeiten</label>
+          <label for="internal">Weitere interne Hinweise (optional)</label>
+          <textarea id="internal" rows="2" maxlength="800"></textarea>
+          <button type="submit">Vorschau erstellen</button>
+        </form>
+
+        <div id="own-preview" hidden>
+          <p id="own-status" class="field-help" role="status"></p>
+          <label for="workshop-output">Interne Werkstattnotiz</label>
+          <textarea id="workshop-output" rows="7" readonly></textarea>
+          <button type="button" class="secondary copy" data-copy="workshop-output">Werkstattnotiz kopieren</button>
+          <label for="customer-output">Kundenentwurf</label>
+          <textarea id="customer-output" rows="7" readonly></textarea>
+          <button type="button" class="secondary copy" data-copy="customer-output">Kundenentwurf kopieren</button>
+          <p id="copy-result" class="field-help" role="status"></p>
+          <label class="review" id="own-review-label"><input type="checkbox" id="own-review"> Ich habe beide Entwürfe geprüft.</label>
+          <p id="own-finished" class="answer" role="status" hidden>Übung abgeschlossen. Beide Entwürfe können kopiert werden.</p>
+          <div class="actions">
+            <button type="button" id="own-finish" disabled>Übung abschließen</button>
+            <button type="button" class="secondary" id="edit-fields">Angaben ändern</button>
+            <button type="button" class="secondary" id="new-case">Neue Anfrage</button>
+          </div>
         </div>
       </section>
     </div>

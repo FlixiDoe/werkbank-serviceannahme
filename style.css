@@ -60,3 +60,28 @@ dd { font-weight: 650; margin: 0; }
   .top-inner { min-height: 3.4rem; }
   .intro { padding-top: 1.7rem; }
 }
+.modes { display: flex; flex-wrap: wrap; gap: .5rem; margin-bottom: 1.1rem; }
+.modes [aria-pressed="true"] { background: var(--primary); color: white; }
+#own-case label:not(.review) { display: block; font-weight: 680; margin: .8rem 0 .25rem; }
+#own-case textarea,
+#own-case select,
+#own-case input[type="text"] {
+  width: 100%;
+  min-width: 0;
+  min-height: 44px;
+  padding: .6rem .7rem;
+  color: var(--ink);
+  background: white;
+  border: 1px solid #879aab;
+  border-radius: .45rem;
+  font: inherit;
+}
+#own-case textarea { resize: vertical; }
+#own-case textarea[readonly] { background: #f2f5f8; }
+#own-case #customer-output { background: #edf8f4; }
+#own-case input[type="file"] { width: 100%; font: inherit; }
+#own-case .field-help { color: var(--muted); font-size: .9rem; margin: .5rem 0; }
+#own-case .actions { margin-top: .75rem; }
+#own-case .copy { margin: .35rem 0 .5rem; }
+#own-case #own-question { margin-top: .9rem; }
+.field-pair { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr)); gap: 0 .7rem; }
