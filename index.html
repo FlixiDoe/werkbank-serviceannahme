@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex,nofollow">
+  <meta name="description" content="Ein interaktiver Räderwechsel-Fall für die Serviceannahme.">
+  <title>Räderwechsel-Pilot | Werkbank</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="pilot.js" defer></script>
+</head>
+<body>
+  <header class="top">
+    <div class="shell top-inner">
+      <a class="brand" href="./"><span class="mark" aria-hidden="true">W</span> Werkbank</a>
+      <span class="test-label">Übung mit fiktiven Daten</span>
+    </div>
+  </header>
+  <main class="shell">
+    <section class="intro">
+      <h1>Räderwechsel annehmen</h1>
+      <p>Vom Kundeneingang zum geprüften Auftragsentwurf. Spielen Sie den Fall in rund drei Minuten durch.</p>
+    </section>
+    <div class="desk">
+      <aside class="card inbox">
+        <h2>Kundenanfrage</h2>
+        <p class="meta">E-Mail · Fall RW03</p>
+        <blockquote>„Hallo, ich möchte die Räder wechseln lassen. Auf eurem alten Beleg steht mein Fabia. Diesmal geht es um meinen anderen Wagen. Den Rädersatz bringe ich mit. Bitte ruft mich vor Zusatzarbeiten an.“</blockquote>
+        <div class="source"><span>Fahrzeug auf dem Altbeleg</span><strong>Škoda Fabia</strong></div>
+        <div class="source"><span>Fahrzeug in der Anfrage</span><strong>Anderer Wagen</strong></div>
+      </aside>
+
+      <section class="card exercise" aria-labelledby="step-title">
+        <ol class="steps" aria-label="Ablauf">
+          <li aria-current="step">Entwurf prüfen</li><li>Rückfrage</li><li>Übergabe</li>
+        </ol>
+        <h2 id="step-title" tabindex="-1">Welches Fahrzeug gehört zum Auftrag?</h2>
+        <div id="check">
+          <p>Im automatischen Erstentwurf steht der Fabia aus dem Altbeleg.</p>
+          <div class="draft"><strong>Škoda Fabia</strong><span>Räderwechsel · Rädersatz wird mitgebracht</span><span>Vor Zusatzarbeiten anrufen</span></div>
+          <div class="actions">
+            <button type="button" class="secondary" id="keep">Fabia übernehmen</button>
+            <button type="button" id="clear">Fahrzeug offen lassen</button>
+          </div>
+          <p id="feedback" class="feedback" role="status" hidden></p>
+        </div>
+        <div id="question" hidden>
+          <p>Der heutige Wagen bleibt offen. Der mitgebrachte Rädersatz und der Rückruf vor Zusatzarbeiten bleiben im Entwurf.</p>
+          <div class="draft"><strong>Rückfrage an den Kunden</strong><span>„Für welches Fahrzeug ist der Räderwechsel diesmal gedacht?“</span></div>
+          <button type="button" id="reply">Fiktive Antwort anzeigen</button>
+          <div id="answer" hidden>
+            <p class="answer" role="status">„Diesmal für den Opel Corsa.“</p>
+            <button type="button" id="confirm">Opel Corsa für Entwurf bestätigen</button>
+          </div>
+        </div>
+        <div id="handoff" hidden>
+          <dl class="order">
+            <dt>Fahrzeug</dt><dd>Opel Corsa · nach Rückfrage bestätigt</dd>
+            <dt>Leistung</dt><dd>Räderwechsel · Rädersatz wird mitgebracht</dd>
+            <dt>Vorbehalt</dt><dd>Rückruf vor Zusatzarbeiten</dd>
+          </dl>
+          <div class="draft"><strong>Interne Werkstattnotiz</strong><span>Fabia steht nur auf dem Altbeleg. Corsa per Rückfrage bestätigt. Vor Zusatzarbeiten Rückruf.</span></div>
+          <div class="draft customer"><strong>Kundenentwurf</strong><span>„Danke für die Klarstellung zum Opel Corsa. Wir haben vermerkt, dass Sie den Rädersatz mitbringen. Vor Zusatzarbeiten rufen wir Sie an.“</span></div>
+          <label class="review"><input type="checkbox" id="review"> Ich habe Fahrzeug, Rädersatz und Rückruf im Entwurf geprüft.</label>
+          <button type="button" id="finish" disabled>Übung abschließen</button>
+        </div>
+        <div id="complete" hidden>
+          <p class="answer">Der Übungsauftrag ist geprüft. Der Kundenentwurf bleibt eine Vorschau.</p>
+          <h3>Frage für die Serviceannahme</h3>
+          <p>Wo würden Sie in Ihrem heutigen Ablauf das Fahrzeug klären? Welche Angabe müssten Sie danach erneut eingeben?</p>
+          <button type="button" id="restart">Fall erneut starten</button>
+        </div>
+      </section>
+    </div>
+
+    <details class="guide">
+      <summary>Gesprächsleitfaden für die Vorführung</summary>
+      <ol>
+        <li>„Wie bearbeiten Sie heute eine Räderwechsel-Anfrage, wenn der Wagen noch unklar ist?“</li>
+        <li>Den Fall gemeinsam durchspielen. Danach fragen, wo das vorhandene Programm Angaben bereits übernimmt und wo Handarbeit übrig bleibt.</li>
+        <li>Falls ein Schritt regelmäßig doppelt anfällt, einen Vergleich mit derselben fiktiven Anfrage bei einem Partnerbetrieb vorschlagen. Aktivzeit, erneute Eingaben und Korrekturen in beiden Abläufen festhalten.</li>
+      </ol>
+      <p>Für die Vorführung laufen alle Aktionen lokal im Browser. Der Übungsauftrag wird weder gebucht noch verschickt.</p>
+    </details>
+  </main>
+</body>
+</html>
